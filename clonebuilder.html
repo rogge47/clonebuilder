@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CloneBuilder – Configuração de Página</title>
+  <style>
+    /* =====================================================
+       CONFIG DE DOMÍNIO
+       O domínio base é lido automaticamente de window.location.hostname.
+       Em localhost, usa LOCALHOST_ALIAS abaixo como fallback visual.
+       ===================================================== */
+
+    :root {
+      --primary: #6c63ff;
+      --primary-dark: #574fd6;
+      --primary-light: #ede9ff;
+      --accent: #00d4aa;
+      --danger: #ff4757;
+      --warning: #ffa502;
+      --success: #2ed573;
+      --bg: #0f0f1a;
+      --bg2: #16162a;
+      --bg3: #1e1e35;
+      --bg4: #252542;
+      --border: #2e2e50;
+      --text: #e8e8ff;
+      --text2: #9999cc;
+      --text3: #6666aa;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── UTILITIES ── */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-4 { margin-bottom: 16px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 10px 20px; border-radius: 8px; border: none;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: all .2s; white-space: nowrap; text-decoration: none;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(108,99,255,.4); }
+    .btn-accent { background: var(--accent); color: #0f0f1a; }
+    .btn-accent:hover:not(:disabled) { background: #00bfa0; transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: #0f0f1a; }
+    .btn-success:hover:not(:disabled) { background: #28c468; transform: translateY(-1px); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #e63946; }
+    .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg4); color: var(--text); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+    .btn-lg { padding: 14px 28px; font-size: 16px; border-radius: 10px; }
+    .btn-xl { padding: 18px 36px; font-size: 18px; border-radius: 12px; }
+
+    /* ── INPUTS ── */
+    .input {
+      width: 100%; padding: 10px 14px; background: var(--bg3);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-size: 14px; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,99,255,.15); }
+    .input::placeholder { color: var(--text3); }
+    .input-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .card-header { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    }
+    .badge-purple { background: rgba(108,99,255,.2); color: var(--primary); }
+    .badge-green  { background: rgba(46,213,115,.15); color: var(--success); }
+    .badge-orange { background: rgba(255,165,2,.15); color: var(--warning); }
+    .badge-red    { background: rgba(255,71,87,.15); color: var(--danger); }
+    .badge-cyan   { background: rgba(0,212,170,.15); color: var(--accent); }
+    .badge-gray   { background: rgba(150,150,200,.1); color: var(--text3); }
+
+    /* ── NAVBAR ── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 60px; background: rgba(15,15,26,.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; gap: 16px;
+    }
+    .nav-logo { font-size: 18px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; cursor: pointer; }
+    .nav-logo span { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-domain-pill {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 12px; color: var(--text2);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-domain-pill strong { color: var(--accent); }
+    .plan-badge {
+      padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    }
+    .plan-free { background: rgba(150,150,200,.1); color: var(--text3); }
+    .plan-starter { background: rgba(108,99,255,.2); color: var(--primary); }
+    .plan-agency { background: rgba(0,212,170,.15); color: var(--accent); }
+
+    /* ── MAIN WRAPPER ── */
+    #app { padding-top: 60px; min-height: 100vh; }
+
+    /* ═══════════════════════════════
+       SCREEN: HOME
+    ═══════════════════════════════ */
+    #screen-home {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: calc(100vh - 60px); padding: 40px 20px; text-align: center;
+    }
+    .home-hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(108,99,255,.15); border: 1px solid rgba(108,99,255,.3);
+      border-radius: 20px; padding: 6px 14px; font-size: 12px; color: var(--primary);
+      font-weight: 600; margin-bottom: 24px;
+    }
+    .home-title {
+      font-size: clamp(32px, 6vw, 58px); font-weight: 900; line-height: 1.1;
+      letter-spacing: -1.5px; margin-bottom: 16px;
+    }
+    .home-title .grad {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .home-subtitle {
+      font-size: 17px; color: var(--text2); max-width: 520px;
+      line-height: 1.6; margin-bottom: 40px;
+    }
+    .home-domain-display {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 20px;
+      font-size: 14px; color: var(--text2); margin-bottom: 40px;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .home-domain-display .domain-val { color: var(--accent); font-weight: 700; font-size: 15px; }
+    .home-cta { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 64px; }
+    .home-features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; max-width: 800px; width: 100%; margin-bottom: 48px;
+    }
+    .feature-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; text-align: left;
+    }
+    .feature-icon { font-size: 24px; margin-bottom: 10px; }
+    .feature-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .feature-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+    .home-stats {
+      display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;
+    }
+    .stat { text-align: center; }
+    .stat-val { font-size: 28px; font-weight: 900; color: var(--primary); }
+    .stat-label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+    /* ═══════════════════════════════
+       SCREEN: SAVED PAGES
+    ═══════════════════════════════ */
+    #screen-saved {
+      max-width: 900px; margin: 0 auto; padding: 40px 20px;
+    }
+    .saved-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
+    }
+    .saved-title { font-size: 22px; font-weight: 800; }
+    .pages-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .page-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      transition: border-color .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .page-card:hover { border-color: var(--primary); box-shadow: 0 4px 20px rgba(108,99,255,.15); }
+    .page-card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+    .page-card-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .page-card-url {
+      font-size: 12px; color: var(--accent); margin-bottom: 12px;
+      word-break: break-all; font-family: monospace;
+    }
+    .page-card-url a { color: var(--accent); text-decoration: none; }
+    .page-card-url a:hover { text-decoration: underline; }
+    .page-card-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .page-card-actions { display: flex; gap: 8px; }
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--text3);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-title { font-size: 18px; font-weight: 600; color: var(--text2); margin-bottom: 8px; }
+
+    /* ═══════════════════════════════
+       WIZARD
+    ═══════════════════════════════ */
+    #screen-wizard {
+      max-width: 760px; margin: 0 auto; padding: 40px 20px;
+    }
+    .wizard-back { margin-bottom: 24px; }
+    .wizard-steps {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 36px; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .wizard-step {
+      flex: 1; padding: 14px 20px; text-align: center;
+      font-size: 13px; font-weight: 600; color: var(--text3);
+      position: relative; transition: all .3s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .wizard-step.active { background: var(--bg3); color: var(--text); }
+    .wizard-step.active .step-num { background: var(--primary); color: #fff; }
+    .wizard-step.done { color: var(--success); }
+    .wizard-step.done .step-num { background: var(--success); color: #0f0f1a; }
+    .wizard-step + .wizard-step { border-left: 1px solid var(--border); }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--bg4); color: var(--text3);
+      font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Step 1 */
+    .wizard-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+    .wizard-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .wizard-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; line-height: 1.5; }
+
+    .slug-composer {
+      background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; display: flex; align-items: center; gap: 0;
+      font-size: 14px; margin-top: 6px; flex-wrap: wrap; gap: 4px;
+    }
+    .slug-composer .slug-prefix { color: var(--text3); white-space: nowrap; }
+    .slug-composer .slug-input {
+      background: transparent; border: none; outline: none;
+      color: var(--accent); font-weight: 700; font-size: 14px;
+      min-width: 60px; flex: 1;
+    }
+    .slug-composer .slug-dot { color: var(--text3); }
+    .slug-composer .slug-domain { color: var(--text2); font-weight: 600; white-space: nowrap; }
+    .slug-preview {
+      margin-top: 8px; font-size: 12px; color: var(--text3);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .slug-preview .slug-full { color: var(--accent); font-family: monospace; }
+
+    /* Scanning animation */
+    .scanning-box {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 24px; text-align: center;
+    }
+    .scanning-spinner {
+      width: 48px; height: 48px; border: 3px solid var(--border);
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 1s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .scanning-progress {
+      height: 6px; background: var(--bg4); border-radius: 3px;
+      overflow: hidden; margin-top: 16px;
+    }
+    .scanning-progress-bar {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 3px; transition: width .3s;
+    }
+    .scanning-log {
+      margin-top: 12px; font-size: 11px; color: var(--text3);
+      font-family: monospace; text-align: left; max-height: 60px;
+      overflow: hidden;
+    }
+
+    /* Step 2 – Link replacement */
+    .detected-links-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .detected-link-item {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+    }
+    .dli-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .dli-info { flex: 1; min-width: 0; }
+    .dli-context { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+    .dli-original {
+      font-size: 11px; color: var(--text3); font-family: monospace;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .dli-bottom { display: flex; gap: 8px; align-items: center; }
+    .dli-bottom .input { flex: 1; }
+    .progress-bar-wrap { background: var(--bg4); border-radius: 4px; height: 6px; margin: 12px 0; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 4px; transition: width .4s; }
+    .progress-label { font-size: 12px; color: var(--text3); display: flex; justify-content: space-between; }
+
+    .global-link-box {
+      background: linear-gradient(135deg, rgba(108,99,255,.08), rgba(0,212,170,.05));
+      border: 1px solid rgba(108,99,255,.25); border-radius: 10px; padding: 16px;
+      margin-bottom: 16px;
+    }
+    .global-link-header { font-size: 13px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .global-link-desc { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+
+    .output-preview {
+      background: var(--bg3); border: 1px dashed var(--accent);
+      border-radius: 10px; padding: 16px; margin-top: 20px;
+    }
+    .output-preview-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+    .output-preview-url { font-size: 15px; color: var(--accent); font-weight: 700; font-family: monospace; word-break: break-all; }
+
+    /* ═══════════════════════════════
+       EDITOR SCREEN
+    ═══════════════════════════════ */
+    #screen-editor {
+      display: flex; flex-direction: column; height: calc(100vh - 60px);
+    }
+    .editor-topbar {
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+      padding: 10px 20px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .editor-page-name { font-size: 15px; font-weight: 700; }
+    .editor-url { font-size: 12px; color: var(--accent); font-family: monospace; }
+    .editor-topbar-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .editor-status-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .status-chip {
+      padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .status-chip.on { background: rgba(46,213,115,.12); color: var(--success); }
+    .status-chip.off { background: rgba(150,150,200,.07); color: var(--text3); }
+
+    .editor-body { display: flex; flex: 1; overflow: hidden; }
+
+    /* Sidebar */
+    .editor-sidebar {
+      width: 320px; min-width: 280px; max-width: 360px;
+      background: var(--bg2); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+    }
+    .sidebar-tabs {
+      display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .sidebar-tab {
+      flex: 1; padding: 12px 8px; text-align: center;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      color: var(--text3); border-bottom: 2px solid transparent;
+      transition: all .2s; background: transparent; border-top: none; border-left: none; border-right: none;
+    }
+    .sidebar-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--bg3); }
+    .sidebar-content { flex: 1; overflow-y: auto; padding: 16px; }
+
+    /* Integrations */
+    .int-section { margin-bottom: 20px; }
+    .int-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .int-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .int-free-note {
+      background: rgba(255,165,2,.08); border: 1px solid rgba(255,165,2,.2);
+      border-radius: 8px; padding: 8px 12px; font-size: 11px; color: var(--warning);
+      display: flex; align-items: flex-start; gap: 6px; margin-top: 8px;
+    }
+
+    /* Preview */
+    .editor-preview { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+    .preview-toolbar {
+      background: var(--bg3); border-bottom: 1px solid var(--border);
+      padding: 8px 16px; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .preview-toolbar-title { font-size: 12px; color: var(--text3); flex: 1; font-family: monospace; }
+    .tab-btn {
+      padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: transparent;
+      color: var(--text3); transition: all .2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .preview-frame { flex: 1; overflow: auto; position: relative; }
+    .preview-iframe { width: 100%; height: 100%; border: none; background: #fff; }
+    .preview-code {
+      width: 100%; height: 100%; padding: 16px;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      background: var(--bg); color: var(--text2); resize: none;
+      border: none; outline: none; overflow: auto; line-height: 1.6;
+    }
+
+    /* Save bar */
+    .save-bar {
+      background: var(--bg2); border-top: 1px solid var(--border);
+      padding: 14px 20px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .save-bar-left { font-size: 13px; color: var(--text3); }
+    .save-bar-left strong { color: var(--text); }
+    .save-bar-right { display: flex; gap: 10px; align-items: center; }
+
+    /* ═══════════════════════════════
+       MODAL
+    ═══════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.75);
+      backdrop-filter: blur(4px); z-index: 999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-box {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 32px; max-width: 560px; width: 100%;
+      max-height: 90vh; overflow-y: auto; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: var(--bg3); border: 1px solid var(--border);
+      color: var(--text2); width: 32px; height: 32px; border-radius: 50%;
+      cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .modal-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+    .plans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .plan-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 20px;
+      cursor: pointer; transition: all .2s; position: relative;
+    }
+    .plan-card:hover { border-color: var(--primary); }
+    .plan-card.selected { border-color: var(--primary); background: rgba(108,99,255,.08); }
+    .plan-card.featured { border-color: var(--accent); }
+    .plan-card.featured.selected { background: rgba(0,212,170,.05); }
+    .plan-recommended {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #0f0f1a; font-size: 10px; font-weight: 800;
+      padding: 2px 10px; border-radius: 20px; white-space: nowrap;
+    }
+    .plan-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .plan-price { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+    .plan-price span { font-size: 13px; font-weight: 400; color: var(--text3); }
+    .plan-limit { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+    .plan-features { font-size: 12px; color: var(--text3); display: flex; flex-direction: column; gap: 4px; }
+    .plan-features li { list-style: none; display: flex; align-items: center; gap: 6px; }
+    .plan-features li::before { content: '✓'; color: var(--success); font-weight: 700; }
+
+    /* ── TOAST ── */
+    #toast-container {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 13px; color: var(--text);
+      box-shadow: var(--shadow); min-width: 240px;
+      display: flex; align-items: center; gap: 10px;
+      animation: slideIn .3s ease;
+    }
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error   { border-left: 3px solid var(--danger); }
+    .toast.info    { border-left: 3px solid var(--primary); }
+    .toast.warning { border-left: 3px solid var(--warning); }
+    @keyframes slideIn { from { transform: translateX(80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .editor-sidebar { width: 100%; max-width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 50vh; }
+      .editor-body { flex-direction: column; }
+      .plans-grid { grid-template-columns: 1fr; }
+      .home-features { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .home-features { grid-template-columns: 1fr; }
+      .home-title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="goHome()">Clone<span>Builder</span></div>
+  <div class="nav-right">
+    <div class="nav-domain-pill">
+      🌐 Base: <strong id="nav-domain-display">...</strong>
+    </div>
+    <div class="plan-badge plan-free" id="nav-plan-badge">FREE</div>
+    <button class="btn btn-ghost btn-sm" onclick="showSaved()">📂 Páginas</button>
+    <button class="btn btn-primary btn-sm" onclick="openPaymentModal()">⚡ Upgrade</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     APP
+══════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ═══ HOME ═══ -->
+  <div id="screen-home">
+    <div class="home-hero-badge">🚀 Clone. Substitua. Publique.</div>
+    <h1 class="home-title">
+      Crie páginas clonadas<br>com seus <span class="grad">links de afiliado</span>
+    </h1>
+    <p class="home-subtitle">
+      Cole o link do produtor, o motor detecta todos os links e você substitui
+      pelos seus de afiliado em segundos.
+    </p>
+    <div class="home-domain-display">
+      🌐 Suas páginas serão publicadas em:
+      <span class="domain-val" id="home-domain-display">...</span>
+    </div>
+    <div class="home-cta">
+      <button class="btn btn-primary btn-xl" onclick="startClone()">🔗 Clonar Página</button>
+      <button class="btn btn-ghost btn-xl" onclick="showSaved()">📂 Páginas Salvas</button>
+    </div>
+    <div class="home-features">
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-title">Detecção Automática</div>
+        <div class="feature-desc">O motor escaneia a página e identifica todos os links automaticamente.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-title">Links de Afiliado</div>
+        <div class="feature-desc">Substitua cada link individualmente ou use o link global de uma vez.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Pixel & Analytics</div>
+        <div class="feature-desc">Pixel Meta e Google Tag integrados direto na página clonada.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">WhatsApp Flutuante</div>
+        <div class="feature-desc">Botão WhatsApp com mensagem pré-preenchida e link dinâmico.</div>
+      </div>
+    </div>
+    <div class="home-stats">
+      <div class="stat">
+        <div class="stat-val" id="stat-pages">0</div>
+        <div class="stat-label">Páginas criadas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="stat-links">0</div>
+        <div class="stat-label">Links substituídos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="stat-limit">1</div>
+        <div class="stat-label">Limite do plano</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SAVED PAGES ═══ -->
+  <div id="screen-saved" class="hidden">
+    <div class="saved-header">
+      <div>
+        <div class="saved-title">📂 Páginas Salvas</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px;">
+          Gerencie suas páginas clonadas
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" onclick="goHome()">← Voltar</button>
+        <button class="btn btn-primary" onclick="startClone()">+ Nova Página</button>
+      </div>
+    </div>
+    <div id="pages-grid" class="pages-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- ═══ WIZARD ═══ -->
+  <div id="screen-wizard" class="hidden">
+    <div class="wizard-back">
+      <button class="btn btn-ghost btn-sm" onclick="goHome()">← Voltar</button>
+    </div>
+    <div class="wizard-steps">
+      <div class="wizard-step active" id="ws1">
+        <div class="step-num">1</div> Colar Link do Produtor
+      </div>
+      <div class="wizard-step" id="ws2">
+        <div class="step-num">2</div> Substituir Links
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="wizard-step1">
+      <div class="wizard-card">
+        <div class="wizard-title">🔗 Cole o link do produtor</div>
+        <div class="wizard-sub">
+          O motor vai escanear a página e detectar todos os links de compra,
+          CTAs e botões para você substituir pelos seus links de afiliado.
+        </div>
+
+        <div class="int-row">
+          <div class="input-label">📎 Link da página do produtor</div>
+          <input type="url" id="producer-url" class="input"
+            placeholder="https://hotmart.com/product/nome-do-produto/..." />
+        </div>
+
+        <div class="int-row" style="margin-top:20px;">
+          <div class="input-label">📛 Nome da página</div>
+          <input type="text" id="page-name-input" class="input" placeholder="Ex: Produto Incrível Pro" />
+        </div>
+
+        <div class="int-row" style="margin-top:16px;">
+          <div class="input-label">🌐 URL da sua página clonada</div>
+          <!-- slug composer: shows subdomain OR path depending on domain type -->
+          <div class="slug-composer">
+            <span class="slug-input-wrap" id="slug-input-wrap" style="display:flex;align-items:center;flex:1;gap:0;">
+              <!-- populated by JS based on domain type -->
+            </span>
+          </div>
+          <div class="slug-preview">
+            <span>URL final:</span>
+            <span class="slug-full" id="slug-full-preview">—</span>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;">
+          <div id="slug-availability" style="font-size:12px;color:var(--text3);min-height:18px;"></div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;justify-content:flex-end;">
+          <button class="btn btn-primary btn-lg" onclick="startScan()" id="btn-scan">
+            🔍 Escanear Página
+          </button>
+        </div>
+      </div>
+
+      <!-- Scanning animation (hidden until scan starts) -->
+      <div id="scanning-anim" class="hidden" style="margin-top:20px;">
+        <div class="scanning-box">
+          <div class="scanning-spinner"></div>
+          <div style="font-size:15px;font-weight:700;">Escaneando página...</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:4px;">
+            Identificando links, CTAs e botões de compra
+          </div>
+          <div class="scanning-progress">
+            <div class="scanning-progress-bar" id="scan-bar" style="width:0%"></div>
+          </div>
+          <div class="scanning-log" id="scan-log"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="wizard-step2" class="hidden">
+      <div class="wizard-card">
+        <div class="wizard-title">✏️ Substituir Links de Afiliado</div>
+        <div class="wizard-sub">
+          Foram detectados <strong id="detected-count">0</strong> links na página.
+          Substitua pelo seu link de afiliado — use o link global para aplicar em todos de uma vez.
+        </div>
+
+        <!-- Global link -->
+        <div class="global-link-box">
+          <div class="global-link-header">🌐 Link Global <span style="color:var(--text3);font-weight:400;font-size:12px;">— substitui todos os links de uma vez</span></div>
+          <div class="global-link-desc">Se preenchido, clique em "Aplicar em todos" para preencher todos os campos abaixo automaticamente.</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="url" id="global-link" class="input" placeholder="https://seu-link-de-afiliado.com/..." />
+            <button class="btn btn-primary btn-sm" onclick="applyGlobalLink()" style="white-space:nowrap;">
+              Aplicar em todos
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-label">
+          <span>Links substituídos</span>
+          <span><span id="links-done">0</span> / <span id="links-total">0</span></span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="links-progress-bar" style="width:0%"></div>
+        </div>
+
+        <!-- Detected links list -->
+        <div class="detected-links-list" id="detected-links-list">
+          <!-- populated by JS -->
+        </div>
+
+        <!-- Output URL preview -->
+        <div class="output-preview">
+          <div class="output-preview-label">🔗 URL de saída da sua página clonada</div>
+          <div class="output-preview-url" id="output-url-preview">—</div>
+        </div>
+
+        <div style="margin-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="backToStep1()">← Voltar</button>
+          <button class="btn btn-accent btn-lg" onclick="generateClone()">
+            ⚡ Gerar Página Clonada
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ EDITOR ═══ -->
+  <div id="screen-editor" class="hidden">
+    <!-- Top bar -->
+    <div class="editor-topbar">
+      <div>
+        <div class="editor-page-name" id="ed-page-name">—</div>
+        <div class="editor-url" id="ed-page-url">—</div>
+      </div>
+      <div class="editor-topbar-right">
+        <div class="editor-status-chips" id="ed-status-chips"></div>
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">← Sair</button>
+        <button class="btn btn-success" onclick="savePage()" id="btn-save-top">
+          💾 Salvar Página
+        </button>
+      </div>
+    </div>
+
+    <!-- Body: sidebar + preview -->
+    <div class="editor-body">
+      <!-- Sidebar -->
+      <div class="editor-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" onclick="switchTab('links')" id="tab-links">🔗 Links</button>
+          <button class="sidebar-tab" onclick="switchTab('integrations')" id="tab-integrations">⚙️ Integrações</button>
+        </div>
+
+        <!-- Links tab -->
+        <div class="sidebar-content" id="tab-content-links">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">
+            Edite os links detectados e clique em "Reaplicar" para atualizar o HTML.
+          </div>
+          <div id="editor-links-list"></div>
+          <div style="margin-top:16px;">
+            <button class="btn btn-primary w-full" onclick="reapplyLinks()">
+              🔄 Reaplicar Links no HTML
+            </button>
+          </div>
+        </div>
+
+        <!-- Integrations tab -->
+        <div class="sidebar-content hidden" id="tab-content-integrations">
+
+          <!-- Meta Pixel -->
+          <div class="int-section">
+            <div class="int-title">📊 Pixel Meta (Facebook)</div>
+            <div class="int-row">
+              <div class="input-label">ID do Pixel</div>
+              <input type="text" id="int-pixel" class="input" placeholder="Ex: 1234567890" oninput="updateStatusChips()" />
+            </div>
+            <div class="int-free-note" id="pixel-free-note">
+              ⚠️ Plano Free: Pixel disponível apenas na primeira página criada.
+              <a href="#" onclick="openPaymentModal();return false;" style="color:var(--warning);margin-left:4px;">Fazer upgrade →</a>
+            </div>
+          </div>
+
+          <!-- Google Tag -->
+          <div class="int-section">
+            <div class="int-title">📈 Google Tag (Analytics / Ads)</div>
+            <div class="int-row">
+              <div class="input-label">Tag ID</div>
+              <input type="text" id="int-gtag" class="input" placeholder="Ex: G-XXXXXXXX ou AW-XXXXXXXXX" oninput="updateStatusChips()" />
+            </div>
+            <div class="int-free-note" id="gtag-free-note">
+              ⚠️ Plano Free: Google Tag disponível apenas na primeira página criada.
+              <a href="#" onclick="openPaymentModal();return false;" style="color:var(--warning);margin-left:4px;">Fazer upgrade →</a>
+            </div>
+          </div>
+
+          <!-- WhatsApp -->
+          <div class="int-section">
+            <div class="int-title">💬 WhatsApp</div>
+            <div class="int-row">
+              <div class="input-label">Código do País</div>
+              <input type="text" id="int-wa-country" class="input" placeholder="55" value="55" style="max-width:80px;" />
+            </div>
+            <div class="int-row">
+              <div class="input-label">Número (sem espaços)</div>
+              <input type="text" id="int-wa-number" class="input" placeholder="11999998888" oninput="updateWaPreview();updateStatusChips();" />
+            </div>
+            <div class="int-row">
+              <div class="input-label">Mensagem pré-preenchida (opcional)</div>
+              <input type="text" id="int-wa-msg" class="input" placeholder="Olá, tenho interesse no produto!" oninput="updateWaPreview()" />
+            </div>
+            <div id="wa-preview" style="font-size:12px;color:var(--accent);margin-top:4px;font-family:monospace;word-break:break-all;"></div>
+            <div style="margin-top:8px;font-size:11px;color:var(--text3);">
+              ✅ WhatsApp sempre disponível em todos os planos.
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-full" onclick="applyIntegrations()">
+            ✅ Aplicar Integrações no HTML
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="editor-preview">
+        <div class="preview-toolbar">
+          <div class="preview-toolbar-title" id="preview-title-url">preview</div>
+          <button class="tab-btn active" id="btn-preview-visual" onclick="switchPreview('visual')">👁 Visual</button>
+          <button class="tab-btn" id="btn-preview-code" onclick="switchPreview('code')">&lt;/&gt; HTML</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyHtml()">📋 Copiar HTML</button>
+        </div>
+        <div class="preview-frame">
+          <iframe id="preview-iframe" class="preview-iframe"></iframe>
+          <textarea id="preview-code" class="preview-code hidden" spellcheck="false" oninput="htmlFromCode(this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save bar -->
+    <div class="save-bar">
+      <div class="save-bar-left">
+        Página: <strong id="save-bar-name">—</strong> &nbsp;|&nbsp;
+        URL: <strong id="save-bar-url" style="color:var(--accent);font-family:monospace;">—</strong>
+      </div>
+      <div class="save-bar-right">
+        <button class="btn btn-ghost" onclick="goHome()">Cancelar</button>
+        <button class="btn btn-success btn-lg" onclick="savePage()">
+          💾 Salvar Página
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+<!-- Payment Modal -->
+<div id="modal-payment" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-payment')">✕</button>
+    <div class="modal-title">⚡ Fazer Upgrade</div>
+    <div class="modal-sub" id="payment-modal-reason">
+      Você atingiu o limite do plano gratuito. Faça upgrade para continuar.
+    </div>
+    <div class="plans-grid">
+      <div class="plan-card" id="plan-starter" onclick="selectPlan('starter')">
+        <div class="plan-name">🚀 Starter</div>
+        <div class="plan-price">$5.99<span>/mês</span></div>
+        <div class="plan-limit">Até 30 páginas</div>
+        <ul class="plan-features">
+          <li>30 páginas ativas</li>
+          <li>Pixel & Google Tag</li>
+          <li>WhatsApp ilimitado</li>
+          <li>Link global</li>
+        </ul>
+      </div>
+      <div class="plan-card featured" id="plan-agency" onclick="selectPlan('agency')">
+        <div class="plan-recommended">MELHOR</div>
+        <div class="plan-name">🏢 Agency</div>
+        <div class="plan-price">$19.99<span>/mês</span></div>
+        <div class="plan-limit">Páginas ilimitadas</div>
+        <ul class="plan-features">
+          <li>Páginas ilimitadas</li>
+          <li>Pixel & Google Tag</li>
+          <li>WhatsApp ilimitado</li>
+          <li>Suporte prioritário</li>
+        </ul>
+      </div>
+    </div>
+    <button class="btn btn-primary w-full btn-lg" id="btn-checkout" onclick="doCheckout()">
+      Assinar agora
+    </button>
+    <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text3);">
+      Pagamento seguro via Stripe · Cancele quando quiser
+    </div>
+  </div>
+</div>
+
+<!-- Confirm delete modal -->
+<div id="modal-delete" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:400px;">
+    <button class="modal-close" onclick="closeModal('modal-delete')">✕</button>
+    <div class="modal-title">🗑️ Apagar Página</div>
+    <div class="modal-sub">Tem certeza? Esta ação não pode ser desfeita.</div>
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <button class="btn btn-ghost w-full" onclick="closeModal('modal-delete')">Cancelar</button>
+      <button class="btn btn-danger w-full" onclick="confirmDelete()">Apagar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+/* =====================================================================
+   ██████╗ ██████╗  █████╗ ██╗███╗   ██╗
+   ██╔══██╗██╔══██╗██╔══██╗██║████╗  ██║
+   ██████╔╝██████╔╝███████║██║██╔██╗ ██║
+   ██╔══██╗██╔══██╗██╔══██║██║██║╚██╗██║
+   ██████╔╝██║  ██║██║  ██║██║██║ ╚████║
+   ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝
+   CloneBuilder – lógica completa
+   ===================================================================== */
+
+  /* ─── CONFIG ────────────────────────────────────────────────────── */
+  // Fallback usado APENAS em localhost para mostrar um domínio de exemplo.
+  // Em produção, window.location.hostname é usado automaticamente.
+  const LOCALHOST_ALIAS = 'clonebuilder.com';
+
+  /* ─── DOMÍNIO BASE ──────────────────────────────────────────────── */
+  // Detecta automaticamente o domínio onde o arquivo está hospedado.
+  // Ex: se hospedado em clonebuilder.com → pages serão user.clonebuilder.com
+  //     se em meusite.io              → user.meusite.io
+  //     se em localhost               → usa LOCALHOST_ALIAS
+  function getBaseDomain() {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '') {
+      return LOCALHOST_ALIAS;
+    }
+    return host; // usa o domínio real automaticamente
+  }
+
+  // Gera a URL final de uma página clonada.
+  // Formato: slug.dominio.com  (subdomínio)
+  // Se o slug não puder ser subdomínio (localhost real), usa dominio.com/slug
+  function buildPageUrl(slug) {
+    const base = getBaseDomain();
+    const cleanSlug = sanitizeSlug(slug);
+    if (!cleanSlug) return `https://${base}/`;
+    // Em produção real, subdomínio é o formato: slug.base
+    return `https://${cleanSlug}.${base}`;
+  }
+
+  function sanitizeSlug(val) {
+    return (val || '').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  }
+
+  /* ─── STATE ─────────────────────────────────────────────────────── */
+  let state = {
+    plan: 'free',       // 'free' | 'starter' | 'agency'
+    pages: [],          // saved pages
+    currentPage: null,  // page being edited
+    detectedLinks: [],  // links found in scan
+    selectedPlan: 'starter',
+    deleteTarget: null,
+  };
+
+  // Plan limits
+  const PLAN_LIMITS = {
+    free:    { pages: 1,         pixelAllowed: 'first', label: 'FREE' },
+    starter: { pages: 30,        pixelAllowed: 'always', label: 'STARTER' },
+    agency:  { pages: Infinity,  pixelAllowed: 'always', label: 'AGENCY' },
+  };
+
+  /* ─── PERSIST ────────────────────────────────────────────────────── */
+  function saveState() {
+    localStorage.setItem('cb_state', JSON.stringify({ plan: state.plan, pages: state.pages }));
+  }
+  function loadState() {
+    try {
+      const d = JSON.parse(localStorage.getItem('cb_state') || '{}');
+      if (d.plan) state.plan = d.plan;
+      if (d.pages) state.pages = d.pages;
+    } catch(e) {}
+  }
+
+  /* ─── SCREENS ────────────────────────────────────────────────────── */
+  const screens = ['screen-home','screen-saved','screen-wizard','screen-editor'];
+  function showScreen(id) {
+    screens.forEach(s => {
+      document.getElementById(s).classList.toggle('hidden', s !== id);
+    });
+    window.scrollTo(0,0);
+  }
+
+  function goHome() {
+    updateHomeStats();
+    showScreen('screen-home');
+  }
+  function showSaved() {
+    renderSavedPages();
+    showScreen('screen-saved');
+  }
+
+  /* ─── DOMAIN DISPLAY ─────────────────────────────────────────────── */
+  function initDomainDisplay() {
+    const base = getBaseDomain();
+    const example = `minhapagina.${base}`;
+    document.getElementById('nav-domain-display').textContent = base;
+    document.getElementById('home-domain-display').textContent = `[nome].${base}`;
+    buildSlugComposer();
+  }
+
+  // Builds the slug composer input inside the wizard
+  function buildSlugComposer() {
+    const base = getBaseDomain();
+    const wrap = document.getElementById('slug-input-wrap');
+    if (!wrap) return;
+    wrap.innerHTML = `
+      <input
+        type="text"
+        id="slug-field"
+        class="slug-input"
+        placeholder="minhapagina"
+        oninput="onSlugInput()"
+        maxlength="40"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <span class="slug-dot">.</span>
+      <span class="slug-domain">${base}</span>
+    `;
+    onSlugInput();
+  }
+
+  function onSlugInput() {
+    const raw  = (document.getElementById('slug-field')?.value || '');
+    const slug = sanitizeSlug(raw);
+    const url  = buildPageUrl(slug || 'minhapagina');
+    document.getElementById('slug-full-preview').textContent = url;
+    checkSlugAvailability(slug);
+  }
+
+  function checkSlugAvailability(slug) {
+    const el = document.getElementById('slug-availability');
+    if (!slug) { el.textContent = ''; return; }
+    const taken = state.pages.some(p => p.slug === slug && p.id !== (state.currentPage?.id));
+    if (taken) {
+      el.innerHTML = `<span style="color:var(--danger);">⚠️ Este slug já está em uso. Escolha outro.</span>`;
+    } else {
+      el.innerHTML = `<span style="color:var(--success);">✓ Disponível</span>`;
+    }
+  }
+
+  /* ─── HOME STATS ─────────────────────────────────────────────────── */
+  function updateHomeStats() {
+    document.getElementById('stat-pages').textContent = state.pages.length;
+    const totalLinks = state.pages.reduce((a,p) => a + (p.detectedLinks?.length || 0), 0);
+    document.getElementById('stat-links').textContent = totalLinks;
+    const limit = PLAN_LIMITS[state.plan].pages;
+    document.getElementById('stat-limit').textContent = limit === Infinity ? '∞' : limit;
+    updateNavPlan();
+  }
+
+  function updateNavPlan() {
+    const badge = document.getElementById('nav-plan-badge');
+    badge.textContent = PLAN_LIMITS[state.plan].label;
+    badge.className = `plan-badge plan-${state.plan}`;
+  }
+
+  /* ─── CLONE FLOW ─────────────────────────────────────────────────── */
+  function startClone() {
+    // Check plan limit
+    const limit = PLAN_LIMITS[state.plan].pages;
+    if (state.pages.length >= limit) {
+      document.getElementById('payment-modal-reason').textContent =
+        `Você atingiu o limite de ${limit} página(s) do plano ${PLAN_LIMITS[state.plan].label}. Faça upgrade para criar mais páginas.`;
+      openPaymentModal();
+      return;
+    }
+
+    state.currentPage = null;
+    state.detectedLinks = [];
+
+    // Reset wizard
+    document.getElementById('producer-url').value = '';
+    document.getElementById('page-name-input').value = '';
+    buildSlugComposer();
+    document.getElementById('scanning-anim').classList.add('hidden');
+    showWizardStep(1);
+    showScreen('screen-wizard');
+  }
+
+  function showWizardStep(n) {
+    document.getElementById('wizard-step1').classList.toggle('hidden', n !== 1);
+    document.getElementById('wizard-step2').classList.toggle('hidden', n !== 2);
+    document.getElementById('ws1').className = 'wizard-step ' + (n === 1 ? 'active' : 'done');
+    document.getElementById('ws2').className = 'wizard-step ' + (n === 2 ? 'active' : '');
+  }
+
+  /* ── SCAN ── */
+  function startScan() {
+    const url = document.getElementById('producer-url').value.trim();
+    const name = document.getElementById('page-name-input').value.trim();
+    const slugRaw = document.getElementById('slug-field')?.value.trim() || '';
+    const slug = sanitizeSlug(slugRaw);
+
+    if (!url) { toast('Cole o link da página do produtor.', 'error'); return; }
+    if (!isValidUrl(url)) { toast('URL inválida. Use https://...', 'error'); return; }
+    if (!name) { toast('Dê um nome para a página.', 'error'); return; }
+    if (!slug) { toast('Defina o slug da URL.', 'error'); return; }
+    if (state.pages.some(p => p.slug === slug)) {
+      toast('Este slug já está em uso. Escolha outro.', 'error'); return;
+    }
+
+    // Save wizard data
+    state.currentPage = {
+      id: Date.now().toString(),
+      name, slug,
+      producerUrl: url,
+      url: buildPageUrl(slug),
+      detectedLinks: [],
+      affiliateLinks: {},
+      globalLink: '',
+      pixel: '', gtag: '', waCountry: '55', waNumber: '', waMsg: '',
+      html: '',
+      status: 'draft',
+      plan: state.plan,
+      createdAt: new Date().toISOString(),
+    };
+
+    document.getElementById('btn-scan').disabled = true;
+    document.getElementById('scanning-anim').classList.remove('hidden');
+
+    simulateScan(url, () => {
+      document.getElementById('btn-scan').disabled = false;
+      document.getElementById('scanning-anim').classList.add('hidden');
+      renderStep2();
+      showWizardStep(2);
+    });
+  }
+
+  /* Simulates fetching and parsing the page. In production, replace with
+     a real backend proxy that fetches the producer URL and returns all <a href> links */
+  function simulateScan(url, callback) {
+    const bar = document.getElementById('scan-bar');
+    const log = document.getElementById('scan-log');
+    const logs = [
+      'Conectando ao servidor...',
+      `Acessando ${url.slice(0,40)}...`,
+      'Analisando estrutura HTML...',
+      'Identificando tags <a href>...',
+      'Detectando botões de CTA...',
+      'Lendo links de checkout...',
+      'Filtrand links externos...',
+      'Montando mapa de links...',
+      'Concluído!',
+    ];
+    let i = 0;
+    const step = () => {
+      if (i >= logs.length) {
+        // Generate fake detected links based on the URL
+        state.detectedLinks = generateFakeLinks(url);
+        state.currentPage.detectedLinks = state.detectedLinks;
+        callback();
+        return;
+      }
+      bar.style.width = ((i / logs.length) * 100) + '%';
+      log.innerHTML += `<div>▶ ${logs[i]}</div>`;
+      log.scrollTop = log.scrollHeight;
+      i++;
+      setTimeout(step, 220 + Math.random() * 180);
+    };
+    step();
+  }
+
+  /* Generates realistic fake detected links.
+     In production: backend fetches producer URL, parses <a href=...> tags and returns them. */
+  function generateFakeLinks(producerUrl) {
+    const domain = (() => { try { return new URL(producerUrl).hostname; } catch(e) { return 'hotmart.com'; } })();
+    const templates = [
+      { type: 'CTA',    context: 'Botão principal de compra',         url: `https://pay.${domain}/checkout/main` },
+      { type: 'CTA',    context: 'Botão "Comprar agora" hero section', url: `https://pay.${domain}/checkout/hero` },
+      { type: 'Botão',  context: 'CTA no meio da página',             url: `https://pay.${domain}/checkout/mid` },
+      { type: 'Botão',  context: 'Botão de garantia',                 url: `https://pay.${domain}/checkout/warranty` },
+      { type: 'CTA',    context: 'Botão final da página (oferta)',     url: `https://pay.${domain}/checkout/final` },
+      { type: 'Link',   context: 'Link texto "clique aqui"',          url: `https://${domain}/offer/click` },
+      { type: 'Link',   context: 'Link de depoimento / prova social',  url: `https://${domain}/testimonials` },
+      { type: 'Outro',  context: 'Menu – link produto',               url: `https://${domain}/product` },
+    ];
+    // Randomize which ones appear (always keep CTAs)
+    return templates.map((t, i) => ({
+      id: `link-${i}`,
+      type: t.type,
+      context: t.context,
+      original: t.url,
+      affiliate: '',
+    }));
+  }
+
+  /* ── STEP 2 ── */
+  function renderStep2() {
+    const links = state.detectedLinks;
+    document.getElementById('detected-count').textContent = links.length;
+    document.getElementById('links-total').textContent = links.length;
+    document.getElementById('output-url-preview').textContent = state.currentPage.url;
+
+    const typeEmoji = { CTA: '🎯', Botão: '🔘', Link: '🔗', Outro: '📎' };
+    const typeColor = { CTA: 'badge-red', Botão: 'badge-purple', Link: 'badge-cyan', Outro: 'badge-gray' };
+
+    const container = document.getElementById('detected-links-list');
+    container.innerHTML = links.map(lk => `
+      <div class="detected-link-item" id="dli-${lk.id}">
+        <div class="dli-top">
+          <div class="dli-info">
+            <div class="dli-context">
+              <span class="badge ${typeColor[lk.type] || 'badge-gray'}">${typeEmoji[lk.type] || '🔗'} ${lk.type}</span>
+              &nbsp;${lk.context}
+            </div>
+            <div class="dli-original" title="${lk.original}">${lk.original}</div>
+          </div>
+        </div>
+        <div class="dli-bottom">
+          <input
+            type="url"
+            class="input"
+            id="aff-${lk.id}"
+            placeholder="Seu link de afiliado..."
+            value="${lk.affiliate || ''}"
+            oninput="onAffiliateLinkInput('${lk.id}', this.value)"
+          />
+          <button class="btn btn-ghost btn-sm" onclick="useGlobalForLink('${lk.id}')" title="Usar link global">🌐</button>
+        </div>
+      </div>
+    `).join('');
+
+    updateLinksProgress();
+  }
+
+  function onAffiliateLinkInput(id, val) {
+    const lk = state.detectedLinks.find(l => l.id === id);
+    if (lk) lk.affiliate = val;
+    updateLinksProgress();
+  }
+
+  function applyGlobalLink() {
+    const gl = document.getElementById('global-link').value.trim();
+    if (!gl) { toast('Preencha o link global primeiro.', 'warning'); return; }
+    state.detectedLinks.forEach(lk => {
+      lk.affiliate = gl;
+      const el = document.getElementById(`aff-${lk.id}`);
+      if (el) el.value = gl;
+    });
+    state.currentPage.globalLink = gl;
+    updateLinksProgress();
+    toast(`Link global aplicado em ${state.detectedLinks.length} links!`, 'success');
+  }
+
+  function useGlobalForLink(id) {
+    const gl = document.getElementById('global-link').value.trim();
+    if (!gl) { toast('Preencha o link global primeiro.', 'warning'); return; }
+    const lk = state.detectedLinks.find(l => l.id === id);
+    if (lk) {
+      lk.affiliate = gl;
+      const el = document.getElementById(`aff-${lk.id}`);
+      if (el) el.value = gl;
+    }
+    updateLinksProgress();
+  }
+
+  function updateLinksProgress() {
+    const done = state.detectedLinks.filter(l => l.affiliate.trim()).length;
+    const total = state.detectedLinks.length;
+    document.getElementById('links-done').textContent = done;
+    document.getElementById('links-total').textContent = total;
+    document.getElementById('links-progress-bar').style.width = total ? ((done/total)*100)+'%' : '0%';
+  }
+
+  function backToStep1() {
+    showWizardStep(1);
+    document.getElementById('scanning-anim').classList.add('hidden');
+  }
+
+  /* ── GENERATE CLONE ── */
+  function generateClone() {
+    const anyFilled = state.detectedLinks.some(l => l.affiliate.trim());
+    if (!anyFilled) {
+      toast('Preencha pelo menos um link de afiliado.', 'warning');
+      return;
+    }
+
+    // Generate the cloned HTML
+    const html = buildClonedHtml(state.currentPage, state.detectedLinks);
+    state.currentPage.html = html;
+    state.currentPage.detectedLinks = state.detectedLinks;
+
+    openEditor(state.currentPage);
+  }
+
+  /* Builds the cloned HTML with affiliate links substituted.
+     In production: send the original HTML from backend and do real string replacement.
+     Here we generate a realistic preview page. */
+  function buildClonedHtml(page, links) {
+    const domain = (() => { try { return new URL(page.producerUrl).hostname; } catch(e){ return page.producerUrl; } })();
+    const affiliateLinks = links.map(l => ({ ...l }));
+    const primaryCta = affiliateLinks.find(l => l.type === 'CTA' && l.affiliate) || affiliateLinks[0];
+    const ctaUrl = primaryCta?.affiliate || '#';
+
+    const linksHtml = affiliateLinks.map(l => `
+      <div style="background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <span style="background:#6c63ff;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;">${l.type}</span>
+            <span style="margin-left:8px;font-size:13px;color:#333;">${l.context}</span>
+          </div>
+          ${l.affiliate ? `<a href="${l.affiliate}" style="background:#6c63ff;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;">Abrir →</a>` : '<span style="color:#999;font-size:12px;">Sem link</span>'}
+        </div>
+        <div style="font-size:11px;color:#999;margin-top:4px;font-family:monospace;">
+          Original: ${l.original}<br>
+          ${l.affiliate ? `Afiliado: ${l.affiliate}` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>${page.name} – Página Clonada</title>
+  <!-- CloneBuilder: gerado em ${new Date().toLocaleString('pt-BR')} -->
+  <!-- Fonte: ${page.producerUrl} -->
+  <!-- Slug: ${page.slug} | URL: ${page.url} -->
+
+  <!-- ⬇ PIXEL META será injetado aqui pelo CloneBuilder -->
+  <!-- ##PIXEL_META## -->
+
+  <!-- ⬇ GOOGLE TAG será injetado aqui pelo CloneBuilder -->
+  <!-- ##GOOGLE_TAG## -->
+
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',sans-serif;background:#fff;color:#222;}
+    .hero{background:linear-gradient(135deg,#6c63ff,#00d4aa);padding:80px 20px;text-align:center;color:#fff;}
+    .hero h1{font-size:clamp(28px,5vw,52px);font-weight:900;margin-bottom:16px;line-height:1.1;}
+    .hero p{font-size:18px;opacity:.9;margin-bottom:32px;max-width:560px;margin-left:auto;margin-right:auto;}
+    .btn-cta{display:inline-block;background:#fff;color:#6c63ff;padding:18px 40px;border-radius:12px;font-size:18px;font-weight:800;text-decoration:none;box-shadow:0 4px 24px rgba(0,0,0,.2);transition:transform .2s;}
+    .btn-cta:hover{transform:translateY(-2px);}
+    .section{padding:60px 20px;max-width:800px;margin:0 auto;}
+    .section h2{font-size:28px;font-weight:800;margin-bottom:20px;text-align:center;}
+    .info-box{background:#f8f9fa;border-radius:12px;padding:20px;margin-bottom:16px;font-size:14px;color:#555;line-height:1.6;}
+    .links-map{background:#f1f3ff;border-radius:12px;padding:20px;margin-top:8px;}
+    .links-map h3{font-size:16px;font-weight:700;margin-bottom:12px;color:#6c63ff;}
+    .cta-mid{background:#fff3cd;border:2px solid #ffc107;border-radius:12px;padding:32px;text-align:center;margin:40px 0;}
+    .cta-mid h2{font-size:24px;font-weight:800;margin-bottom:12px;color:#333;}
+    .footer{background:#222;color:#aaa;padding:30px 20px;text-align:center;font-size:13px;}
+    /* WhatsApp float – será injetado pelo CloneBuilder */
+    .wa-float{position:fixed;bottom:24px;right:24px;z-index:9999;}
+    .wa-float a{display:flex;align-items:center;justify-content:center;width:56px;height:56px;background:#25d366;border-radius:50%;box-shadow:0 4px 16px rgba(0,0,0,.3);text-decoration:none;font-size:28px;transition:transform .2s;}
+    .wa-float a:hover{transform:scale(1.1);}
+    /* ##WA_FLOAT## */
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>${page.name}</h1>
+  <p>Transforme sua vida com este produto incrível. Oferta por tempo limitado!</p>
+  <a href="${ctaUrl}" class="btn-cta">🛒 Garantir minha vaga agora</a>
+</div>
+
+<!-- SECTION: Sobre -->
+<div class="section">
+  <h2>Por que você precisa disso?</h2>
+  <div class="info-box">
+    Esta é uma página clonada pelo <strong>CloneBuilder</strong>. O conteúdo original vem de
+    <strong>${domain}</strong>. Os links de compra foram substituídos pelos seus links de afiliado.
+  </div>
+  <div class="info-box">
+    ✅ Método comprovado &nbsp;|&nbsp; ✅ Garantia de 7 dias &nbsp;|&nbsp; ✅ Suporte dedicado
+  </div>
+
+  <!-- Mapa de links detectados e substituídos -->
+  <div class="links-map">
+    <h3>🔗 Links de Afiliado Aplicados</h3>
+    ${linksHtml}
+  </div>
+</div>
+
+<!-- CTA MEIO -->
+<div class="section">
+  <div class="cta-mid">
+    <h2>⚡ Oferta por tempo limitado!</h2>
+    <p style="color:#555;margin-bottom:20px;">Não perca essa chance. Clique abaixo e garanta agora.</p>
+    <a href="${ctaUrl}" style="display:inline-block;background:#6c63ff;color:#fff;padding:16px 36px;border-radius:10px;font-size:16px;font-weight:800;text-decoration:none;">
+      🛒 Quero Comprar Agora
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>Página gerada por <strong>CloneBuilder</strong> · ${page.url}</p>
+  <p style="margin-top:8px;font-size:11px;">Este site é de responsabilidade do afiliado. Dúvidas? Entre em contato.</p>
+</div>
+
+<!-- ##WA_BUTTON## -->
+
+</body>
+</html>`;
+  }
+
+  /* ─── EDITOR ─────────────────────────────────────────────────────── */
+  function openEditor(page) {
+    state.currentPage = page;
+
+    document.getElementById('ed-page-name').textContent = page.name;
+    document.getElementById('ed-page-url').textContent  = page.url;
+    document.getElementById('save-bar-name').textContent = page.name;
+    document.getElementById('save-bar-url').textContent  = page.url;
+    document.getElementById('preview-title-url').textContent = page.url;
+
+    // Load integrations
+    document.getElementById('int-pixel').value      = page.pixel || '';
+    document.getElementById('int-gtag').value       = page.gtag  || '';
+    document.getElementById('int-wa-country').value = page.waCountry || '55';
+    document.getElementById('int-wa-number').value  = page.waNumber || '';
+    document.getElementById('int-wa-msg').value     = page.waMsg    || '';
+
+    // Free plan pixel/gtag restriction note
+    // Rule: free users can configure pixel/gtag ONLY on their FIRST page.
+    // If this page is not their first, fields are disabled.
+    updatePixelGtagFreeRestriction();
+
+    updateWaPreview();
+    updateStatusChips();
+    renderEditorLinks();
+    renderHtmlPreview(page.html);
+    switchPreview('visual');
+    switchTab('links');
+    showScreen('screen-editor');
+  }
+
+  function updatePixelGtagFreeRestriction() {
+    if (!state.currentPage) return;
+    const isFree = state.plan === 'free';
+    // Find index of current page among saved pages + current draft
+    // Rule: first page = no existing saved pages (draft is new), OR this IS the first saved page
+    const savedIndex = state.pages.findIndex(p => p.id === state.currentPage.id);
+    const isFirstPage = state.pages.length === 0 || savedIndex === 0;
+    const allowPixel = !isFree || isFirstPage;
+
+    const pixelInput = document.getElementById('int-pixel');
+    const gtagInput  = document.getElementById('int-gtag');
+    const pixelNote  = document.getElementById('pixel-free-note');
+    const gtagNote   = document.getElementById('gtag-free-note');
+
+    pixelInput.disabled = !allowPixel;
+    gtagInput.disabled  = !allowPixel;
+    pixelNote.style.display = (!allowPixel) ? 'flex' : 'none';
+    gtagNote.style.display  = (!allowPixel) ? 'flex' : 'none';
+    if (!allowPixel) {
+      pixelInput.placeholder = 'Disponível apenas na 1ª página (plano Free)';
+      gtagInput.placeholder  = 'Disponível apenas na 1ª página (plano Free)';
+    } else {
+      pixelInput.placeholder = 'Ex: 1234567890';
+      gtagInput.placeholder  = 'Ex: G-XXXXXXXX';
+    }
+  }
+
+  function renderEditorLinks() {
+    const links = state.currentPage?.detectedLinks || [];
+    const typeEmoji = { CTA: '🎯', Botão: '🔘', Link: '🔗', Outro: '📎' };
+    const container = document.getElementById('editor-links-list');
+    if (!links.length) {
+      container.innerHTML = '<div style="color:var(--text3);font-size:13px;">Nenhum link detectado.</div>';
+      return;
+    }
+    container.innerHTML = links.map(lk => `
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">
+          ${typeEmoji[lk.type] || '🔗'} ${lk.type} — ${lk.context}
+        </div>
+        <input
+          type="url"
+          class="input"
+          id="ed-aff-${lk.id}"
+          value="${lk.affiliate || ''}"
+          placeholder="Link de afiliado..."
+          oninput="edLinkInput('${lk.id}', this.value)"
+          style="font-size:12px;"
+        />
+      </div>
+    `).join('');
+  }
+
+  function edLinkInput(id, val) {
+    const lk = state.currentPage.detectedLinks.find(l => l.id === id);
+    if (lk) lk.affiliate = val;
+  }
+
+  function reapplyLinks() {
+    const html = buildClonedHtml(state.currentPage, state.currentPage.detectedLinks);
+    applyIntegrationsToHtml(html, () => {
+      toast('Links reaplicados no HTML!', 'success');
+    });
+  }
+
+  function updateStatusChips() {
+    if (!state.currentPage) return;
+    const pixel = document.getElementById('int-pixel').value.trim();
+    const gtag  = document.getElementById('int-gtag').value.trim();
+    const wa    = document.getElementById('int-wa-number').value.trim();
+    const links = (state.currentPage.detectedLinks || []).filter(l => l.affiliate.trim()).length;
+    const total = (state.currentPage.detectedLinks || []).length;
+
+    document.getElementById('ed-status-chips').innerHTML = `
+      <div class="status-chip ${links > 0 ? 'on' : 'off'}">🔗 ${links}/${total} links</div>
+      <div class="status-chip ${pixel ? 'on' : 'off'}">📊 ${pixel ? 'Pixel ✓' : 'Pixel —'}</div>
+      <div class="status-chip ${gtag  ? 'on' : 'off'}">📈 ${gtag  ? 'Google ✓' : 'Google —'}</div>
+      <div class="status-chip ${wa    ? 'on' : 'off'}">💬 ${wa    ? 'WA ✓' : 'WA —'}</div>
+    `;
+  }
+
+  /* ── INTEGRATIONS ── */
+  function updateWaPreview() {
+    const country = document.getElementById('int-wa-country').value.trim() || '55';
+    const number  = document.getElementById('int-wa-number').value.trim();
+    const msg     = document.getElementById('int-wa-msg').value.trim();
+    if (!number) { document.getElementById('wa-preview').textContent = ''; return; }
+    const base = `https://wa.me/${country}${number}`;
+    const link = msg ? `${base}?text=${encodeURIComponent(msg)}` : base;
+    document.getElementById('wa-preview').textContent = link;
+  }
+
+  function applyIntegrations() {
+    const pixel   = document.getElementById('int-pixel').value.trim();
+    const gtag    = document.getElementById('int-gtag').value.trim();
+    const country = document.getElementById('int-wa-country').value.trim() || '55';
+    const number  = document.getElementById('int-wa-number').value.trim();
+    const msg     = document.getElementById('int-wa-msg').value.trim();
+
+    if (!state.currentPage) return;
+    state.currentPage.pixel     = pixel;
+    state.currentPage.gtag      = gtag;
+    state.currentPage.waCountry = country;
+    state.currentPage.waNumber  = number;
+    state.currentPage.waMsg     = msg;
+
+    let html = state.currentPage.html;
+
+    // Inject Pixel Meta
+    if (pixel) {
+      const pixelCode = `<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${pixel}');
+fbq('track', 'PageView');
+<\/script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=${pixel}&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->`;
+      html = html.replace('<!-- ##PIXEL_META## -->', pixelCode);
+    }
+
+    // Inject Google Tag
+    if (gtag) {
+      const gtagCode = `<!-- Google Tag -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${gtag}"><\/script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${gtag}');
+<\/script>
+<!-- End Google Tag -->`;
+      html = html.replace('<!-- ##GOOGLE_TAG## -->', gtagCode);
+    }
+
+    // Inject WhatsApp button
+    if (number) {
+      const waLink = msg
+        ? `https://wa.me/${country}${number}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/${country}${number}`;
+      const waCode = `<div class="wa-float"><a href="${waLink}" target="_blank" rel="noopener" title="Fale no WhatsApp">💬</a></div>`;
+      html = html.replace('<!-- ##WA_BUTTON## -->', waCode);
+    }
+
+    state.currentPage.html = html;
+    renderHtmlPreview(html);
+    updateStatusChips();
+    toast('Integrações aplicadas no HTML!', 'success');
+  }
+
+  /* Keep applyIntegrationsToHtml as helper called from reapplyLinks */
+  function applyIntegrationsToHtml(html, callback) {
+    state.currentPage.html = html;
+    renderHtmlPreview(html);
+    if (callback) callback();
+  }
+
+  /* ── PREVIEW ── */
+  function renderHtmlPreview(html) {
+    const iframe = document.getElementById('preview-iframe');
+    const code   = document.getElementById('preview-code');
+    if (iframe) {
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.open(); doc.write(html); doc.close();
+    }
+    if (code) code.value = html;
+  }
+
+  function switchPreview(mode) {
+    const iframe = document.getElementById('preview-iframe');
+    const code   = document.getElementById('preview-code');
+    const btnV   = document.getElementById('btn-preview-visual');
+    const btnC   = document.getElementById('btn-preview-code');
+    if (mode === 'visual') {
+      iframe.classList.remove('hidden');
+      code.classList.add('hidden');
+      btnV.classList.add('active');
+      btnC.classList.remove('active');
+    } else {
+      iframe.classList.add('hidden');
+      code.classList.remove('hidden');
+      btnV.classList.remove('active');
+      btnC.classList.add('active');
+    }
+  }
+
+  function htmlFromCode(val) {
+    if (state.currentPage) state.currentPage.html = val;
+    const iframe = document.getElementById('preview-iframe');
+    const doc = iframe.contentDocument || iframe.contentWindow.document;
+    doc.open(); doc.write(val); doc.close();
+  }
+
+  function copyHtml() {
+    const html = state.currentPage?.html || '';
+    navigator.clipboard.writeText(html).then(() => toast('HTML copiado!', 'success')).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = html; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      toast('HTML copiado!', 'success');
+    });
+  }
+
+  /* ── SIDEBAR TABS ── */
+  function switchTab(tab) {
+    ['links','integrations'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+      document.getElementById(`tab-content-${t}`).classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  /* ─── SAVE PAGE ──────────────────────────────────────────────────── */
+  function savePage() {
+    if (!state.currentPage) { toast('Nenhuma página para salvar.', 'error'); return; }
+
+    // Apply current integration values before saving
+    state.currentPage.pixel     = document.getElementById('int-pixel').value.trim();
+    state.currentPage.gtag      = document.getElementById('int-gtag').value.trim();
+    state.currentPage.waCountry = document.getElementById('int-wa-country').value.trim() || '55';
+    state.currentPage.waNumber  = document.getElementById('int-wa-number').value.trim();
+    state.currentPage.waMsg     = document.getElementById('int-wa-msg').value.trim();
+    state.currentPage.status    = 'active';
+    state.currentPage.plan      = state.plan;
+    state.currentPage.savedAt   = new Date().toISOString();
+
+    // Update or insert
+    const idx = state.pages.findIndex(p => p.id === state.currentPage.id);
+    if (idx >= 0) {
+      state.pages[idx] = { ...state.currentPage };
+    } else {
+      state.pages.push({ ...state.currentPage });
+    }
+
+    saveState();
+    updateHomeStats();
+
+    // Visual feedback on buttons
+    ['btn-save-top'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '✅ Salvo!';
+      btn.disabled = true;
+      setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 2000);
+    });
+
+    toast(`✅ "${state.currentPage.name}" salva! URL: ${state.currentPage.url}`, 'success');
+  }
+
+  /* ─── SAVED PAGES SCREEN ─────────────────────────────────────────── */
+  function renderSavedPages() {
+    const grid = document.getElementById('pages-grid');
+    if (!state.pages.length) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="empty-icon">📂</div>
+          <div class="empty-title">Nenhuma página salva ainda</div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" onclick="startClone()">🔗 Clonar primeira página</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = state.pages.map(p => {
+      const linksOk = (p.detectedLinks||[]).filter(l=>l.affiliate).length;
+      const linksTotal = (p.detectedLinks||[]).length;
+      return `
+      <div class="page-card">
+        <div class="page-card-accent"></div>
+        <div class="page-card-name">${p.name}</div>
+        <div class="page-card-url">
+          <a href="${p.url}" target="_blank">${p.url}</a>
+        </div>
+        <div class="page-card-meta">
+          <span class="badge badge-purple">🔗 ${linksOk}/${linksTotal} links</span>
+          ${p.pixel ? '<span class="badge badge-cyan">📊 Pixel</span>' : ''}
+          ${p.gtag  ? '<span class="badge badge-green">📈 Google</span>' : ''}
+          ${p.waNumber ? '<span class="badge badge-green">💬 WA</span>' : ''}
+          <span class="badge badge-gray">${p.plan || 'free'}</span>
+        </div>
+        <div class="page-card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="editPage('${p.id}')">✏️ Editar</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyPageUrl('${p.id}')">🔗 URL</button>
+          <button class="btn btn-danger btn-sm" onclick="askDelete('${p.id}')">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function editPage(id) {
+    const page = state.pages.find(p => p.id === id);
+    if (!page) return;
+    state.currentPage = { ...page };
+    openEditor(state.currentPage);
+  }
+
+  function copyPageUrl(id) {
+    const page = state.pages.find(p => p.id === id);
+    if (!page) return;
+    navigator.clipboard.writeText(page.url).then(() => toast('URL copiada!', 'success')).catch(() => {});
+  }
+
+  function askDelete(id) {
+    state.deleteTarget = id;
+    document.getElementById('modal-delete').classList.remove('hidden');
+  }
+
+  function confirmDelete() {
+    if (!state.deleteTarget) return;
+    state.pages = state.pages.filter(p => p.id !== state.deleteTarget);
+    state.deleteTarget = null;
+    saveState();
+    closeModal('modal-delete');
+    renderSavedPages();
+    toast('Página apagada.', 'info');
+    updateHomeStats();
+  }
+
+  /* ─── PAYMENT MODAL ──────────────────────────────────────────────── */
+  function openPaymentModal() {
+    selectPlan('starter');
+    document.getElementById('modal-payment').classList.remove('hidden');
+  }
+
+  function selectPlan(plan) {
+    state.selectedPlan = plan;
+    document.getElementById('plan-starter').classList.toggle('selected', plan === 'starter');
+    document.getElementById('plan-agency').classList.toggle('selected', plan === 'agency');
+    const prices = { starter: '$5.99/mês – até 30 páginas', agency: '$19.99/mês – ilimitado' };
+    document.getElementById('btn-checkout').textContent = `Assinar ${plan === 'starter' ? 'Starter' : 'Agency'} – ${prices[plan]}`;
+  }
+
+  function doCheckout() {
+    /* 
+      INTEGRAÇÃO STRIPE:
+      Em produção, aqui você chamaria:
+        fetch('/api/create-checkout-session', { method:'POST', body: JSON.stringify({ plan: state.selectedPlan }) })
+          .then(r => r.json())
+          .then(data => { window.location.href = data.url; });
+      
+      O backend cria a Stripe Checkout Session e retorna a URL de pagamento.
+      Após o pagamento, o webhook do Stripe atualiza o plano do usuário no banco.
+    */
+    // DEMO: simula upgrade
+    state.plan = state.selectedPlan;
+    saveState();
+    updateNavPlan();
+    updateHomeStats();
+    closeModal('modal-payment');
+    toast(`✅ Plano ${state.plan.toUpperCase()} ativado! (demo)`, 'success');
+    updatePixelGtagFreeRestriction();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  /* ─── TOAST ──────────────────────────────────────────────────────── */
+  function toast(msg, type = 'info') {
+    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  /* ─── UTILS ──────────────────────────────────────────────────────── */
+  function isValidUrl(str) {
+    try { const u = new URL(str); return u.protocol === 'https:' || u.protocol === 'http:'; }
+    catch(e) { return false; }
+  }
+
+  /* ─── INIT ───────────────────────────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', () => {
+    loadState();
+    initDomainDisplay();
+    updateHomeStats();
+
+    // Close modals on overlay click
+    ['modal-payment','modal-delete'].forEach(id => {
+      document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target === this) closeModal(id);
+      });
+    });
+  });
+</script>
+</body>
+</html>
