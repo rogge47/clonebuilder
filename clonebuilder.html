@@ -605,8 +605,9 @@
 
   <!-- ═══ WIZARD ═══ -->
   <div id="screen-wizard" class="hidden">
-    <div class="wizard-back">
-      <button class="btn btn-ghost btn-sm" onclick="goHome()">← Voltar</button>
+    <div class="wizard-back" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <button class="btn btn-ghost btn-sm" onclick="goHome()">🏠 Voltar ao Início</button>
+      <button class="btn btn-ghost btn-sm" onclick="showSaved()">📂 Páginas Salvas</button>
     </div>
     <div class="wizard-steps">
       <div class="wizard-step active" id="ws1">
@@ -716,11 +717,20 @@
         <!-- Output URL preview -->
         <div class="output-preview">
           <div class="output-preview-label">🔗 URL de saída da sua página clonada</div>
-          <div class="output-preview-url" id="output-url-preview">—</div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;">
+            <div class="output-preview-url" id="output-url-preview" style="flex:1;min-width:0;">—</div>
+            <a id="output-url-access-btn" href="#" target="_blank" rel="noopener"
+               class="btn btn-accent btn-sm" style="white-space:nowrap;text-decoration:none;display:none;">
+              🔗 Acessar
+            </a>
+          </div>
         </div>
 
         <div style="margin-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <button class="btn btn-ghost" onclick="backToStep1()">← Voltar</button>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-ghost" onclick="goHome()">🏠 Início</button>
+            <button class="btn btn-ghost" onclick="backToStep1()">← Voltar</button>
+          </div>
           <button class="btn btn-accent btn-lg" onclick="generateClone()">
             ⚡ Gerar Página Clonada
           </button>
@@ -739,7 +749,12 @@
       </div>
       <div class="editor-topbar-right">
         <div class="editor-status-chips" id="ed-status-chips"></div>
-        <button class="btn btn-ghost btn-sm" onclick="goHome()">← Sair</button>
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">🏠 Início</button>
+        <button class="btn btn-ghost btn-sm" onclick="showSaved()">📂 Páginas</button>
+        <a id="ed-access-btn" href="#" target="_blank" rel="noopener"
+           class="btn btn-accent btn-sm" style="text-decoration:none;display:none;">
+          🔗 Acessar Página
+        </a>
         <button class="btn btn-success" onclick="savePage()" id="btn-save-top">
           💾 Salvar Página
         </button>
@@ -844,9 +859,19 @@
       <div class="save-bar-left">
         Página: <strong id="save-bar-name">—</strong> &nbsp;|&nbsp;
         URL: <strong id="save-bar-url" style="color:var(--accent);font-family:monospace;">—</strong>
+        &nbsp;
+        <a id="save-bar-access-btn" href="#" target="_blank" rel="noopener"
+           style="color:var(--accent);font-size:12px;display:none;align-items:center;gap:4px;text-decoration:none;">
+          🔗 Acessar ↗
+        </a>
       </div>
       <div class="save-bar-right">
-        <button class="btn btn-ghost" onclick="goHome()">Cancelar</button>
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">🏠 Início</button>
+        <button class="btn btn-ghost btn-sm" onclick="showSaved()">📂 Páginas</button>
+        <a id="save-bar-access-btn2" href="#" target="_blank" rel="noopener"
+           class="btn btn-accent" style="text-decoration:none;display:none;">
+          🔗 Acessar Página
+        </a>
         <button class="btn btn-success btn-lg" onclick="savePage()">
           💾 Salvar Página
         </button>
@@ -1211,6 +1236,13 @@
     document.getElementById('links-total').textContent = links.length;
     document.getElementById('output-url-preview').textContent = state.currentPage.url;
 
+    // Show access button in step 2 (URL preview area)
+    const accessBtn = document.getElementById('output-url-access-btn');
+    if (accessBtn) {
+      accessBtn.href = state.currentPage.url;
+      accessBtn.style.display = 'inline-flex';
+    }
+
     const typeEmoji = { CTA: '🎯', Botão: '🔘', Link: '🔗', Outro: '📎' };
     const typeColor = { CTA: 'badge-red', Botão: 'badge-purple', Link: 'badge-cyan', Outro: 'badge-gray' };
 
@@ -1426,6 +1458,12 @@
     document.getElementById('save-bar-name').textContent = page.name;
     document.getElementById('save-bar-url').textContent  = page.url;
     document.getElementById('preview-title-url').textContent = page.url;
+
+    // Set "Acessar" buttons href
+    ['ed-access-btn','save-bar-access-btn','save-bar-access-btn2'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.href = page.url; el.style.display = 'inline-flex'; }
+    });
 
     // Load integrations
     document.getElementById('int-pixel').value      = page.pixel || '';
@@ -1699,6 +1737,12 @@ src="https://www.facebook.com/tr?id=${pixel}&ev=PageView&noscript=1"/></noscript
       setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 2000);
     });
 
+    // Ensure all "Acessar" buttons are visible and pointing to the right URL
+    ['ed-access-btn','save-bar-access-btn','save-bar-access-btn2'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.href = state.currentPage.url; el.style.display = 'inline-flex'; }
+    });
+
     toast(`✅ "${state.currentPage.name}" salva! URL: ${state.currentPage.url}`, 'success');
   }
 
@@ -1736,8 +1780,10 @@ src="https://www.facebook.com/tr?id=${pixel}&ev=PageView&noscript=1"/></noscript
         </div>
         <div class="page-card-actions">
           <button class="btn btn-ghost btn-sm" onclick="editPage('${p.id}')">✏️ Editar</button>
-          <button class="btn btn-ghost btn-sm" onclick="copyPageUrl('${p.id}')">🔗 URL</button>
-          <button class="btn btn-danger btn-sm" onclick="askDelete('${p.id}')">🗑️</button>
+          <a href="${p.url}" target="_blank" rel="noopener"
+             class="btn btn-accent btn-sm" style="text-decoration:none;">🔗 Acessar</a>
+          <button class="btn btn-ghost btn-sm" onclick="copyPageUrl('${p.id}')" title="Copiar URL">📋</button>
+          <button class="btn btn-danger btn-sm" onclick="askDelete('${p.id}')" title="Apagar">🗑️</button>
         </div>
       </div>`;
     }).join('');
